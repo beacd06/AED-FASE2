@@ -13,5 +13,7 @@ int comparar1(const void *a, const void *b);
 int UFfind(ligacoes *tabela, int i);
 void UFunion(ligacoes *tabela, int raiz1, int raiz2);
 Aresta* task5(coordenadas *pos, int nr_cidades, ligacoes *mapa, Aresta* vetor_aresta, int nr_arestas, int *quant_cabo, double *total_cabo);
+double calc_dist (coordenadas *pos, int cid1, int cid2);
+void rota_recursao(int i, int nr_reparacoes,double *d_min,int cidref, int cid_atual,int *visitadas, int nr_rotas, double d_atual, Aresta *rotas, ligacoes *mapa, coordenadas *pos, Caminho *rota_final, Caminho *rota_atual, int *nr_caminhos);
 
 #endif
