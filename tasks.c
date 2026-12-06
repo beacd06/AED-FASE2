@@ -189,7 +189,7 @@ int preencher_grafo(coordenadas *pos, int nr_cidades, no **clusters_head, Aresta
             int melhor_cid_i = -1;
             int melhor_cid_j = -1;
         
-            //calculamos a distancia de todos as cidades do cluster j ao cluster i
+            //calculamos a distancia de todas as cidades do cluster j ao cluster i
             for (no *atual_i = clusters_head[i]; atual_i != NULL; atual_i = atual_i->next) { //percorre a lista do cluster i
                 int cid_i = atual_i->nr_cid;
                 int xi = pos[cid_i].x;
@@ -308,6 +308,7 @@ void UFunion(ligacoes *tabela, int raiz1, int raiz2){
  */
 
  Aresta* task5(coordenadas *pos, int nr_cidades, ligacoes *mapa, Aresta* vetor_aresta, int nr_arestas, int *quant_cabo, double *cabo_total){
+   
     ligacoes *tabela_kruskal = (ligacoes*)malloc((nr_cidades + 1)*sizeof(ligacoes));
 
     for(int i = 0; i<=nr_cidades; i++){
@@ -342,3 +343,128 @@ void UFunion(ligacoes *tabela, int raiz1, int raiz2){
     *cabo_total = total_cabo;
     return usadas;
  }
+
+ /*---------------------------------------rever d_min e o ultimo codigo-----------------------------------------------------------------------------------------------------------------------------*/
+
+ double calc_dist (coordenadas *pos, int cid1, int cid2){
+    double dist = pow((pos[cid1].x - pos[cid1].x),2) + pow((pos[cid1].y - pos[cid2].y),2);
+    double dist_final = sqrt(dist);
+    return dist_final;
+ }
+
+
+
+void rota_recursao(int i, int nr_reparacoes,double *d_min,int cidref, int cid_atual,int *visitadas, int nr_rotas, double d_atual, Aresta *rotas, ligacoes *mapa, coordenadas *pos, Caminho *rota_final, Caminho *rota_atual, int *nr_caminhos){
+
+    //verificação se a distancia calculada já desceu a distancia mínima
+    if(d_atual>*d_min){ 
+        return;
+    }
+
+    //verificação se já reparamos todas as rotas
+    if(nr_reparacoes == nr_rotas){
+        double d_soma1 = calc_dist(pos,cid_atual,cidref);
+        double d_total = d_atual + d_soma1;
+
+        if(d_total<*d_min){
+            *d_min = d_total;
+            rota_final[i].partida = cid_atual;
+            rota_final[i].destino = cidref;
+            rota_final[i].dist = d_soma1;
+            *nr_caminhos =i +1;
+
+            for(int j=0; j<*nr_caminhos; j++){
+                rota_final[j] = rota_atual[j];
+            }
+
+        }
+        return;
+    }
+
+    //percorrer as cidades
+    for(int j=0; j<nr_rotas;j++){
+        if(visitadas[j]==0){
+            visitadas[j]=1;
+        
+
+            double d_soma1 = calc_dist(pos,cid_atual,rotas[j].cid1);
+            double d_total1 = d_atual + d_soma1;
+
+            if(d_soma1>0){
+
+                if(d_total1<*d_min){
+                    *d_min=d_total1;
+                    rota_atual[i].partida = cid_atual;
+                    rota_atual[i].destino = rotas[j].cid1;
+                    rota_atual[i].dist = d_soma1;
+
+                    rota_atual[i+1].partida = rotas[j].cid1;
+                    rota_atual[i+1].destino = rotas[j].cid2;
+                    rota_atual[i+1].dist = d_soma1;
+
+                    *nr_caminhos=i+2;
+                    rota_recursao(i+2, nr_reparacoes+1, &d_min, cidref, rotas[j].cid2, &visitadas, nr_rotas,d_total1, rotas, mapa, pos, rota_final, rota_atual,&nr_caminhos);
+                }
+            } else {
+                rota_atual[i+1].partida = rotas[j].cid1;
+                rota_atual[i+1].destino = rotas[j].cid2;
+                rota_atual[i+1].dist = d_soma1;
+
+                *nr_caminhos = i+1;
+                rota_recursao(i+1,nr_reparacoes+1, &d_min,cidref,rotas[j].cid2, &visitadas, nr_rotas, d_total1,rotas, mapa,pos, rota_final,rota_atual, &nr_caminhos);
+            }
+            
+            double d_soma2 = calc_dist(pos,cid_atual,rotas[j].cid2);
+            double d_total2 = d_atual + d_soma2;
+
+            if(d_soma2>0){
+
+                if(d_total2<*d_min){
+                    *d_min = d_total2;
+                    rota_atual[i].partida = cid_atual;
+                    rota_atual[i].destino = rotas[j].cid2;
+                    rota_atual[i].dist = d_soma2;
+
+                    rota_atual[i+1].partida = rotas[j].cid2;
+                    rota_atual[i+1].destino = rotas[j].cid1;
+                    rota_atual[i+1].dist = d_soma2;
+
+                    *nr_caminhos = i+2;
+
+                    rota_recursao(i+2, nr_reparacoes+1, &d_min, cidref, rotas[j].cid1, &visitadas,nr_rotas,d_total2, rotas, mapa, pos, rota_final, rota_atual, &nr_caminhos);
+
+                }
+
+            }else {
+                rota_atual[i+1].partida = rotas[j].cid2;
+                rota_atual[i+1].destino = rotas[j].cid1;
+                rota_atual[i+1].dist = d_soma2;
+
+                *nr_caminhos = i+1;
+                rota_recursao(i+1,nr_reparacoes+1, &d_min,cidref,rotas[j].cid1, &visitadas, nr_rotas, d_total2,rotas, mapa,pos, rota_final,rota_atual, &nr_caminhos);
+            }
+            visitadas[j] = 0;
+        }
+
+    }
+
+
+}
+
+/*---------------------------------------------------fazer isto no main (?) ou manter aqui - tendo em conta a organização------------------------------------------*/
+
+/*Caminho* task6(int cidref, double *cabo_extra, Aresta *rotas, int nr_cidades, ligacoes *mapa, coordenadas *pos, int nr_rotas){
+
+    double d_min = INFINITY;
+    double d_atual = 0;
+    Caminho *rota_final = (Caminho*)malloc((2*nr_rotas+1)*sizeof(Caminho));
+    Caminho *rota_atual = (Caminho*)malloc((2*nr_rotas+1)*sizeof(Caminho));
+    int *visitadas = (int *)calloc(nr_rotas, sizeof(int));
+
+
+    free(visitadas);
+}
+
+*/
+
+

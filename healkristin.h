@@ -28,6 +28,12 @@ typedef struct no{
     struct no *next;
 }no;
 
+typedef struct Caminho{
+    int destino;
+    int partida;
+    double dist;
+}Caminho;
+
 int preencher_tl(FILE *fp2, ligacoes *tabela, int nr_cidades);
 int preencher_tc(FILE *fp3, coordenadas *tabela, int nr_cidades, int xmax, int ymax);
 
