@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 #include "healkristin.h"
 #include "tasks.h"
@@ -14,12 +15,12 @@
  * Argumentos:
  *   - FILE *f_saida: ponteiro para o ficheiro de saida criado no main
  *   - ligacoes *tabela: Array de estruturas que guarda as os pais de cada cidade 
- *   - int nr_cidades: Número total de cidades no sistema
+ *   - int nr_cidadess: Número total de cidades no sistema
  * Retorno: int nr_clusters
  */
-int preencher_tl(FILE *fp2, ligacoes *tabela, int nr_cidades){  //preenche a tabela das ligações
+int preencher_tl(FILE *fp2, ligacoes *tabela, int nr_cidadess){  //preenche a tabela das ligações
 
-    for (int i = 0; i <= nr_cidades; i++){ //inicializa a tabela
+    for (int i = 0; i <= nr_cidadess; i++){ //inicializa a tabela
         tabela[i].pai = i;
         tabela[i].sz = 1;
     }
@@ -28,7 +29,7 @@ int preencher_tl(FILE *fp2, ligacoes *tabela, int nr_cidades){  //preenche a tab
     int q=0;
     int i,j,t,x;
 
-    int nr_clusters = nr_cidades;
+    int nr_clusters = nr_cidadess;
         while (fscanf(fp2, "%d %d", &p, &q) == 2){
 
             for (i = p; i!=tabela[i].pai; i = tabela[i].pai); // sobe na árvore até ao pai de p
@@ -74,18 +75,18 @@ int preencher_tl(FILE *fp2, ligacoes *tabela, int nr_cidades){  //preenche a tab
  *   - int ymax: limite máximo definido para o eixo y
  * Retorno: 1(se as coordenadas da cidade não estiverem dentro do limite das coordenadas); 0(se todas as coordenadas estiverme dentro do limite)
  */
-int preencher_tc(FILE *fp3, coordenadas *tabela, int nr_cidades, int xmax, int ymax){  
+int preencher_tc(FILE *fp3, coordenadas *tabela, int nr_cidadess, int xmax, int ymax){  
     
     int cid = 0;//cidade a ser lida
 
-    for (int i =0; i<= nr_cidades; i++){//incialização a zero
+    for (int i =0; i<= nr_cidadess; i++){//incialização a zero
         tabela[i].x = 0;
         tabela[i].y = 0;
     }
 
-    for(int i =1; i<= nr_cidades; i++){
+    for(int i =1; i<= nr_cidadess; i++){
         if(fscanf(fp3,"%d %d %d", &cid, &tabela[i].x, &tabela[i].y)==3){
-            if(tabela[i].x > xmax || tabela[i].y>ymax || tabela[i].x < 0 || tabela[i].y < 0 || cid > nr_cidades || cid < 1){ //verifica se a cidade é válida
+            if(tabela[i].x > xmax || tabela[i].y>ymax || tabela[i].x < 0 || tabela[i].y < 0 || cid > nr_cidadess || cid < 1){ //verifica se a cidade é válida
                 return 1;
             }
         }else{
@@ -115,7 +116,7 @@ int main(int argc, char *argv[]){
     //arg[2] - ficheiro map
     //arg[3] - ficheiro position
 
-    int nr_cidade = 0;
+    int nr_cidades = 0;
     int nr_ligacoes = 0;
 
     int ymax=0;
@@ -138,15 +139,15 @@ int main(int argc, char *argv[]){
         return 0;
     }
 
-    if (fscanf(fp2, "%d %d", &nr_cidade, &nr_ligacoes) != 2) { //guarda o nr de cidades e o nr de ligacoes
+    if (fscanf(fp2, "%d %d", &nr_cidades, &nr_ligacoes) != 2) { //guarda o nr de cidades e o nr de ligacoes
         fclose(fp2);
         return 0;
     }
-    ligacoes *tabela_ligacoes = (ligacoes*) malloc ((nr_cidade+1) * sizeof(ligacoes)); //cria e aloca espaço para a tabela
+    ligacoes *tabela_ligacoes = (ligacoes*) malloc ((nr_cidades+1) * sizeof(ligacoes)); //cria e aloca espaço para a tabela
     if (tabela_ligacoes == NULL){
         exit(1);
     }
-    nr_clusters = preencher_tl(fp2, tabela_ligacoes, nr_cidade); //preenche a tabela e devolve o numero de clusters
+    nr_clusters = preencher_tl(fp2, tabela_ligacoes, nr_cidades); //preenche a tabela e devolve o numero de clusters
     fclose(fp2); 
 
 
@@ -167,11 +168,11 @@ int main(int argc, char *argv[]){
         return 0;
     }
 
-    coordenadas *tabela_coordenadas = (coordenadas*) malloc ((nr_cidade+1) * sizeof(coordenadas)); 
+    coordenadas *tabela_coordenadas = (coordenadas*) malloc ((nr_cidades+1) * sizeof(coordenadas)); 
     if(tabela_coordenadas==NULL){
         exit(1);
     }
-    int erro = preencher_tc(fp3, tabela_coordenadas, nr_cidade, xmax, ymax); //preenche a tabela das coordenadas
+    int erro = preencher_tc(fp3, tabela_coordenadas, nr_cidades, xmax, ymax); //preenche a tabela das coordenadas
     fclose(fp3);
 
     if (erro == 1) {
@@ -215,27 +216,35 @@ int main(int argc, char *argv[]){
     
     char task [10]; 
 
-    no **clusters_head = (no **) calloc ((nr_cidade+1), sizeof(no *)); //array para ir guardando um ponteiro  para o incio de cada lista de clusters
-    no **clusters_cauda = (no **)calloc ((nr_cidade+1), sizeof(no *)); //array para guardar um ponteiro para o fim de cada lista de cada cluster
+    no **clusters_head = (no **) calloc ((nr_cidades+1), sizeof(no *)); //array para ir guardando um ponteiro  para o incio de cada lista de clusters
+    no **clusters_cauda = (no **)calloc ((nr_cidades+1), sizeof(no *)); //array para guardar um ponteiro para o fim de cada lista de cada cluster
     if(clusters_head == NULL || clusters_cauda == NULL){
         exit(1);
     }
     int *ordem_clusters = (int *)calloc(nr_clusters, sizeof(int)); //array para guadar a ordem a imprimir dos clusters
     int pai_atual;
-    task2(tabela_ligacoes, f_saida, nr_cidade, nr_clusters, clusters_head, clusters_cauda, ordem_clusters );
-    int *dMinCluster = (int*)calloc((nr_cidade+1),sizeof(int)); //vetor de verificacao para a task4 se já foi calculada a dmin para aquele cluster
+    task2(tabela_ligacoes, f_saida, nr_cidades, nr_clusters, clusters_head, clusters_cauda, ordem_clusters );
+    int *dMinCluster = (int*)calloc((nr_cidades+1),sizeof(int)); //vetor de verificacao para a task4 se já foi calculada a dmin para aquele cluster
     if(dMinCluster==NULL){exit(1);}
 
     /*--------------------------alterações feitas por bia para a task5 -----------------------------------------------------------*/
 
-    int max_lig = (nr_cidade*(nr_cidade-1))/2; //calculo combinatório para calcular o máximo de ligações possiveis
+    int max_lig = (nr_cidades*(nr_cidades-1))/2; //calculo combinatório para calcular o máximo de ligações possiveis
     Aresta* vetor_arestas = (Aresta*)malloc(max_lig * sizeof(Aresta));
-    int total_arestas = preencher_grafo(tabela_coordenadas, nr_cidade, clusters_head, vetor_arestas);
+    int total_arestas = preencher_grafo(tabela_coordenadas, nr_cidades, clusters_head, vetor_arestas);
     int quant_cabo =0;
     double cabo_total =0.0;
-    Aresta* usadas = task5(tabela_coordenadas, nr_cidade, tabela_ligacoes, vetor_arestas, total_arestas, &quant_cabo, &cabo_total);
+    Aresta* usadas = task5(tabela_coordenadas, nr_cidades, tabela_ligacoes, vetor_arestas, total_arestas, &quant_cabo, &cabo_total);
 
     /*-----------------------------------------------------------------------------------------------------------------------------*/
+
+    /*------------------------alterações da cintia para a task6----------- (devia por dentro da função?)------------------------------------------*/
+    Caminho *rota_final = (Caminho*)malloc((2*quant_cabo+1)*sizeof(Caminho));
+    Caminho *rota_atual = (Caminho*)malloc((2*quant_cabo+1)*sizeof(Caminho));
+    int *visitadas = (int*)calloc(quant_cabo, sizeof(int));
+    double d_min = INFINITY;
+    int nr_caminhos =0; //usado como ponteiro
+    /*---------------------------------------------------------------------------------------------------------------------------------------------*/
 
 
     while (fscanf(fp1, "%5s", task) == 1){ // le a task a executar e escolhe a task
@@ -258,21 +267,21 @@ int main(int argc, char *argv[]){
             if(fscanf(fp1, "%d", &cidref)!=1){
                 break;
             } //le a cidade de referencia
-            if(cidref>nr_cidade || cidref<1 || nr_clusters==1){ //verifica se a cidade existe, e se ha mais que um clsuter
+            if(cidref>nr_cidades || cidref<1 || nr_clusters==1){ //verifica se a cidade existe, e se ha mais que um clsuter
                 fprintf(f_saida, "Task3 %d -2\n\n", cidref);}
             else{    
-                cidmin = task3(tabela_coordenadas, nr_cidade, tabela_ligacoes, cidref, clusters_head);
+                cidmin = task3(tabela_coordenadas, nr_cidades, tabela_ligacoes, cidref, clusters_head);
                 fprintf(f_saida, "Task3 %d %d\n\n", cidref, cidmin);
             }
 
         }else if(strcmp(task, "Task4") == 0){
             if (fscanf(fp1, "%d", &cidref)!=1){
-                break;;
+                break;
             }
-            if(cidref>nr_cidade || cidref<1 || nr_clusters==1){ //mesma verificacao que a anterior
+            if(cidref>nr_cidades || cidref<1 || nr_clusters==1){ //mesma verificacao que a anterior
                 fprintf(f_saida, "Task4 %d -2\n\n", cidref);}
             else {
-                cidmin = task4(tabela_coordenadas, nr_cidade, tabela_ligacoes, cidref, clusters_head, nr_clusters, dMinCluster);
+                cidmin = task4(tabela_coordenadas, nr_cidades, tabela_ligacoes, cidref, clusters_head, nr_clusters, dMinCluster);
                 fprintf(f_saida, "Task4 %d %d\n\n", cidref, cidmin);
             }
         }else if(strcmp(task, "Task5") == 0){
@@ -280,6 +289,20 @@ int main(int argc, char *argv[]){
             fprintf(f_saida, "Task5 %.2f\n", cabo_total);
             for (int i=0; i<quant_cabo; i++){
                 fprintf(f_saida, "%d %d %.2f\n", usadas[i].cid1, usadas[i].cid2, usadas[i].dist);  
+            }
+
+        }else if(strcmp(task,"Task6")==0){
+            if(fscanf(fp1, "%d", &cidref) != 1){
+                break;
+            }
+            if(cidref>nr_cidades || cidref<1 || nr_clusters==1){ //mesma verificacao que a anterior
+                fprintf(f_saida, "Task6 %d -2\n\n", cidref);}
+            else {
+                rota_recursao(0,0,&d_min,cidref,cidref, visitadas,quant_cabo,0,usadas,tabela_ligacoes,tabela_coordenadas, rota_final, rota_atual,&nr_caminhos);
+                fprintf(f_saida, "Task6 %2f\n", d_min);
+                for (int i=0; i<nr_caminhos;i++){
+                    fprintf(f_saida, "%d %d %.2f\n", rota_final[i].partida, rota_final[i].destino, rota_final[i].dist);
+                }
             }
 
         }
@@ -308,7 +331,7 @@ int main(int argc, char *argv[]){
     free(tabela_coordenadas);
     free(nome);
 
-    /*----------------------------------------alteraçoes------------------------------*/
+    /*----------------------------------------alteraçoes bea------------------------------*/
     free(vetor_arestas); 
     vetor_arestas=NULL;
     free(usadas);
