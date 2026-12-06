@@ -219,7 +219,7 @@ int preencher_grafo(coordenadas *pos, int nr_cidades, no **clusters_head, Aresta
                     }else if(d == d_min_par){ //se tiverem a mesma distancia
                         if(menor_cid < melhor_cid_i || (menor_cid == melhor_cid_i && maior_cid < melhor_cid_j)){
                             melhor_cid_i = menor_cid;
-                            melhor_cid_j = maior_cid;
+                            melhor_cid_j = maior_cid;                  
                         }
                     } 
 
