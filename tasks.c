@@ -347,7 +347,7 @@ void UFunion(ligacoes *tabela, int raiz1, int raiz2){
  /*---------------------------------------rever d_min e o ultimo codigo-----------------------------------------------------------------------------------------------------------------------------*/
 
  double calc_dist (coordenadas *pos, int cid1, int cid2){
-    double dist = pow((pos[cid1].x - pos[cid1].x),2) + pow((pos[cid1].y - pos[cid2].y),2);
+    double dist = pow((pos[cid1].x - pos[cid2].x),2) + pow((pos[cid1].y - pos[cid2].y),2);
     double dist_final = sqrt(dist);
     return dist_final;
  }
@@ -366,15 +366,24 @@ void rota_recursao(int i, int nr_reparacoes,double *d_min,int cidref, int cid_at
         double d_soma1 = calc_dist(pos,cid_atual,cidref);
         double d_total = d_atual + d_soma1;
 
-        if(d_total<*d_min){
+        if(d_total < *d_min){
             *d_min = d_total;
             rota_final[i].partida = cid_atual;
             rota_final[i].destino = cidref;
             rota_final[i].dist = d_soma1;
             *nr_caminhos =i +1;
 
-            for(int j=0; j<*nr_caminhos; j++){
+            for(int j=0; j<i; j++){
                 rota_final[j] = rota_atual[j];
+            }
+
+            if (cid_atual != cidref) {
+                rota_final[i].partida = cid_atual;
+                rota_final[i].destino = cidref;
+                rota_final[i].dist = d_soma1;
+                *nr_caminhos = i + 1;
+            } else {
+                *nr_caminhos = i;
             }
 
         }
@@ -392,26 +401,25 @@ void rota_recursao(int i, int nr_reparacoes,double *d_min,int cidref, int cid_at
 
             if(d_soma1>0){
 
-                if(d_total1<*d_min){
-                    *d_min=d_total1;
+                if(d_total1 < *d_min){
                     rota_atual[i].partida = cid_atual;
                     rota_atual[i].destino = rotas[j].cid1;
                     rota_atual[i].dist = d_soma1;
 
                     rota_atual[i+1].partida = rotas[j].cid1;
                     rota_atual[i+1].destino = rotas[j].cid2;
-                    rota_atual[i+1].dist = d_soma1;
+                    rota_atual[i+1].dist = rotas[j].dist;
 
-                    *nr_caminhos=i+2;
-                    rota_recursao(i+2, nr_reparacoes+1, &d_min, cidref, rotas[j].cid2, &visitadas, nr_rotas,d_total1, rotas, mapa, pos, rota_final, rota_atual,&nr_caminhos);
+                    
+                    rota_recursao(i+2, nr_reparacoes+1, d_min, cidref, rotas[j].cid2, visitadas, nr_rotas,d_total1, rotas, mapa, pos, rota_final, rota_atual,nr_caminhos);
                 }
-            } else {
-                rota_atual[i+1].partida = rotas[j].cid1;
-                rota_atual[i+1].destino = rotas[j].cid2;
-                rota_atual[i+1].dist = d_soma1;
+            } else if (d_soma1 == 0) {
+                rota_atual[i].partida = rotas[j].cid1;
+                rota_atual[i].destino = rotas[j].cid2;
+                rota_atual[i].dist = rotas[j].dist;
 
-                *nr_caminhos = i+1;
-                rota_recursao(i+1,nr_reparacoes+1, &d_min,cidref,rotas[j].cid2, &visitadas, nr_rotas, d_total1,rotas, mapa,pos, rota_final,rota_atual, &nr_caminhos);
+                
+                rota_recursao(i+1,nr_reparacoes+1, d_min,cidref,rotas[j].cid2, visitadas, nr_rotas, d_total1,rotas, mapa,pos, rota_final,rota_atual, nr_caminhos);
             }
             
             double d_soma2 = calc_dist(pos,cid_atual,rotas[j].cid2);
@@ -420,28 +428,26 @@ void rota_recursao(int i, int nr_reparacoes,double *d_min,int cidref, int cid_at
             if(d_soma2>0){
 
                 if(d_total2<*d_min){
-                    *d_min = d_total2;
                     rota_atual[i].partida = cid_atual;
                     rota_atual[i].destino = rotas[j].cid2;
                     rota_atual[i].dist = d_soma2;
 
                     rota_atual[i+1].partida = rotas[j].cid2;
                     rota_atual[i+1].destino = rotas[j].cid1;
-                    rota_atual[i+1].dist = d_soma2;
+                    rota_atual[i+1].dist = rotas[j].dist;
 
-                    *nr_caminhos = i+2;
-
-                    rota_recursao(i+2, nr_reparacoes+1, &d_min, cidref, rotas[j].cid1, &visitadas,nr_rotas,d_total2, rotas, mapa, pos, rota_final, rota_atual, &nr_caminhos);
+                    
+                    rota_recursao(i+2, nr_reparacoes+1, d_min, cidref, rotas[j].cid1, visitadas,nr_rotas,d_total2, rotas, mapa, pos, rota_final, rota_atual, nr_caminhos);
 
                 }
 
-            }else {
-                rota_atual[i+1].partida = rotas[j].cid2;
-                rota_atual[i+1].destino = rotas[j].cid1;
-                rota_atual[i+1].dist = d_soma2;
+            }else if (d_soma2 == 0) {
+                rota_atual[i].partida = rotas[j].cid2;
+                rota_atual[i].destino = rotas[j].cid1;
+                rota_atual[i].dist = rotas[j].dist;
 
-                *nr_caminhos = i+1;
-                rota_recursao(i+1,nr_reparacoes+1, &d_min,cidref,rotas[j].cid1, &visitadas, nr_rotas, d_total2,rotas, mapa,pos, rota_final,rota_atual, &nr_caminhos);
+                
+                rota_recursao(i+1,nr_reparacoes+1, d_min,cidref,rotas[j].cid1, visitadas, nr_rotas, d_total2,rotas, mapa,pos, rota_final,rota_atual, nr_caminhos);
             }
             visitadas[j] = 0;
         }
