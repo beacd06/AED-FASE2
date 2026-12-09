@@ -306,7 +306,7 @@ int main(int argc, char *argv[]){
             }
             else {
                 rota_recursao(0,0,&d_min,cidref,cidref, visitadas,quant_cabo,0,usadas,tabela_ligacoes,tabela_coordenadas, rota_final, rota_atual,&nr_caminhos);
-                fprintf(f_saida, "\nTask6 %2f\n", d_min);
+                fprintf(f_saida, "\nTask6 %.2f\n", d_min);
                 for (int i=0; i<nr_caminhos;i++){
                     fprintf(f_saida, "%d %d %.2f\n", rota_final[i].partida, rota_final[i].destino, rota_final[i].dist);
                 }
