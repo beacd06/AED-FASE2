@@ -174,18 +174,18 @@ int task4(coordenadas *pos, int nr_cidades, ligacoes *mapa, int cidref, no **clu
 }
 
 
-/* ------------------------------------- este comentario ainda nao foi alterado ---------------------------------------------
+/*
  * Nome: task5
- * Descricao: Calcula a cidade mais próxima do cluster da cidade de referencia
+ * Descricao: Aplica o algoritmo de Kruskal para determinar o comprimento minimo total de cabo necessario para interligar todos os clusters
  * Argumentos:
  *   - coordenadas *pos: Array de estruturas que guarda as coordenadas de cada cidade
  *   - int nr_cidades: Numero total de cidades
  *   - ligacoes *mapa: Array de estruturas das ligacoes com o weighted union com path compression
- *   - int cidref: cidade de referencia lida do .quests
- *   - no **clusters_head: vetor que guarda os ponteiros head de cada lista de clusters
- *   - int nr_clsuters: numero de clusters calculado em outra função
- *   - int *dMinCluster : guarda a distancia minima de cada cluster apos a calcular
- * Retorno: cidmin - cidade com distancia minima do cluster da cidade de referencia 
+ *   - Aresta* vetor_arestas: vetor onde guardamos cada aresta criada
+ *   - int nr_arestas: numero de arestas no veto_aresta
+ *   - int *quant_cabo: Ponteiro onde e guardado o numero de cabos (arestas) usados na solucao
+ *   - double *cabo_total: Ponteiro onde e guardado o comprimento minimo total de cabo necessario
+ * Retorno: usadas - ponteiro para o vetor de estruturas aresta 
  */
 
  Aresta* task5(coordenadas *pos, int nr_cidades, ligacoes *mapa, Aresta* vetor_aresta, int nr_arestas, int *quant_cabo, double *cabo_total){
