@@ -97,8 +97,8 @@ int preencher_tc(FILE *fp3, coordenadas *tabela, int nr_cidadess, int xmax, int 
     return 0;
 }
 
- /* Nome: task5
- * Descricao: Calcula a cidade mais próxima do cluster da cidade de referencia
+ /* Nome: preencher_grafo
+ * Descricao: Preenche o grafo onde guardamos as cidades 
  * Argumentos:
  *   - coordenadas *pos: Array de estruturas que guarda as coordenadas de cada cidade
  *   - int nr_cidades: Numero total de cidades
