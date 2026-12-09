@@ -12,7 +12,7 @@ int comparar2(const void *a, const void *b);
 int comparar1(const void *a, const void *b);
 int UFfind(ligacoes *tabela, int i);
 void UFunion(ligacoes *tabela, int raiz1, int raiz2);
- double calc_dist (coordenadas *pos, int cid1, int cid2);
+double calc_dist (coordenadas *pos, int cid1, int cid2);
 
 
 #endif
