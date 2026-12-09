@@ -3,12 +3,10 @@ CC = gcc
 
 CFLAGS = -Wall -std=c99 -O3 #normal
 #CFLAGS = -Wall -std=c99 -g -O0 #debug
-# CFLAGS = -Wall -std=c99 -g #valgrind
-# CFLAGS = -Wall -std=c99 -g -pg #com tempo
 
 LIBS = -lm
 TARGET = healkristin
-SRCS = healkristin.c tasks.c
+SRCS = healkristin.c tasks.c func_aux.c
 
 OBJS = $(SRCS:.c=.o)
 
