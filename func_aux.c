@@ -98,16 +98,14 @@ int preencher_tc(FILE *fp3, coordenadas *tabela, int nr_cidadess, int xmax, int 
 }
 
  /* Nome: preencher_grafo
- * Descricao: Preenche o grafo onde guardamos as cidades 
+ * Descricao: Preenche o vetor arestas com as menores ligacoes entre clusters
  * Argumentos:
  *   - coordenadas *pos: Array de estruturas que guarda as coordenadas de cada cidade
  *   - int nr_cidades: Numero total de cidades
  *   - ligacoes *mapa: Array de estruturas das ligacoes com o weighted union com path compression
- *   - int cidref: cidade de referencia lida do .quests
  *   - no **clusters_head: vetor que guarda os ponteiros head de cada lista de clusters
- *   - int nr_clsuters: numero de clusters calculado em outra função
- *   - int *dMinCluster : guarda a distancia minima de cada cluster apos a calcular
- * Retorno: cidmin - cidade com distancia minima do cluster da cidade de referencia 
+     - Aresta* vetor_arestas: vetor onde guardamos cada aresta criada
+ * Retorno: nr_arestas - devolve o número de ligações feitas entre os clusters
  */
 
 int preencher_grafo(coordenadas *pos, int nr_cidades, no **clusters_head, Aresta* vetor_arestas){
@@ -176,19 +174,14 @@ int preencher_grafo(coordenadas *pos, int nr_cidades, no **clusters_head, Aresta
     return nr_arestas;
 }
 
- /* Nome: task5
- * Descricao: Calcula a cidade mais próxima do cluster da cidade de referencia
+ /* Nome: comparar2
+ * Descricao: funcao de comparacao para o qsort para organizar as arestas por ordem crescente por ordem da cidade de partida e depois de chegada
  * Argumentos:
- *   - coordenadas *pos: Array de estruturas que guarda as coordenadas de cada cidade
- *   - int nr_cidades: Numero total de cidades
- *   - ligacoes *mapa: Array de estruturas das ligacoes com o weighted union com path compression
- *   - int cidref: cidade de referencia lida do .quests
- *   - no **clusters_head: vetor que guarda os ponteiros head de cada lista de clusters
- *   - int nr_clsuters: numero de clusters calculado em outra função
- *   - int *dMinCluster : guarda a distancia minima de cada cluster apos a calcular
- * Retorno: cidmin - cidade com distancia minima do cluster da cidade de referencia 
+ *   - const void *a: ponteiro para a primeira aresta a comparar
+ *   - const void *b: ponteiro para a segunda aresta a comparar
+ * Retorno: numero negativo caso a<b ou positivo se a>b ou 0 caso sejam iguais
  */
-int comparar2(const void *a, const void *b) { //para fazer com que a saida fica pela ordem que queremos
+int comparar2(const void *a, const void *b) { 
     Aresta *arestaA = (Aresta *)a;
     Aresta *arestaB = (Aresta *)b;
     
@@ -198,17 +191,12 @@ int comparar2(const void *a, const void *b) { //para fazer com que a saida fica 
     return arestaA->cid2 - arestaB->cid2;
 }
 
- /* Nome: task5
- * Descricao: Calcula a cidade mais próxima do cluster da cidade de referencia
+ /* Nome: comparar1
+ * Descricao: funcao de comparacao para o qsort para organizar as arestas por ordem crescente de distãncia e depois pela cidade de chegada
  * Argumentos:
- *   - coordenadas *pos: Array de estruturas que guarda as coordenadas de cada cidade
- *   - int nr_cidades: Numero total de cidades
- *   - ligacoes *mapa: Array de estruturas das ligacoes com o weighted union com path compression
- *   - int cidref: cidade de referencia lida do .quests
- *   - no **clusters_head: vetor que guarda os ponteiros head de cada lista de clusters
- *   - int nr_clsuters: numero de clusters calculado em outra função
- *   - int *dMinCluster : guarda a distancia minima de cada cluster apos a calcular
- * Retorno: cidmin - cidade com distancia minima do cluster da cidade de referencia 
+ *   - const void *a: ponteiro para a primeira aresta a comparar
+ *   - const void *b: ponteiro para a segunda aresta a comparar
+ * Retorno: numero negativo caso a<b ou positivo se a>b ou 0 caso sejam iguais
  */
 int comparar1(const void *a, const void *b){
 
@@ -226,17 +214,12 @@ int comparar1(const void *a, const void *b){
     return arestaA->cid2 - arestaB->cid2;
 }
 
- /* Nome: task5
- * Descricao: Calcula a cidade mais próxima do cluster da cidade de referencia
+ /* Nome: UFfind
+ * Descricao: encontra a raiz do cluster de i com path compresion
  * Argumentos:
- *   - coordenadas *pos: Array de estruturas que guarda as coordenadas de cada cidade
- *   - int nr_cidades: Numero total de cidades
- *   - ligacoes *mapa: Array de estruturas das ligacoes com o weighted union com path compression
- *   - int cidref: cidade de referencia lida do .quests
- *   - no **clusters_head: vetor que guarda os ponteiros head de cada lista de clusters
- *   - int nr_clsuters: numero de clusters calculado em outra função
- *   - int *dMinCluster : guarda a distancia minima de cada cluster apos a calcular
- * Retorno: cidmin - cidade com distancia minima do cluster da cidade de referencia 
+ *   - ligacoes *tabela: Array de estruturas Union-Find que guarda os pais e tamanho de cada elemento
+ *   - int i: cidade do cluster que queremos encontrar a raiz
+ * Retorno: raiz: raiz do cluster
  */
 int UFfind(ligacoes *tabela, int i){
     int raiz = i;
@@ -253,17 +236,13 @@ int UFfind(ligacoes *tabela, int i){
     return raiz;
 }
 
- /* Nome: task5
- * Descricao: Calcula a cidade mais próxima do cluster da cidade de referencia
+ /* Nome: UFunion
+ * Descricao: une dois clusters com wigthed union 
  * Argumentos:
- *   - coordenadas *pos: Array de estruturas que guarda as coordenadas de cada cidade
- *   - int nr_cidades: Numero total de cidades
- *   - ligacoes *mapa: Array de estruturas das ligacoes com o weighted union com path compression
- *   - int cidref: cidade de referencia lida do .quests
- *   - no **clusters_head: vetor que guarda os ponteiros head de cada lista de clusters
- *   - int nr_clsuters: numero de clusters calculado em outra função
- *   - int *dMinCluster : guarda a distancia minima de cada cluster apos a calcular
- * Retorno: cidmin - cidade com distancia minima do cluster da cidade de referencia 
+ *   - ligacoes *tabela: Array de estruturas Union-Find que guarda os pais e tamanho de cada elemento
+ *   - int raiz1: raiz do primeiro cluster que queremos juntar
+ *   - int raiz2: raiz do segundo cluster que queremos juntar
+ * Retorno: void
  */
 void UFunion(ligacoes *tabela, int raiz1, int raiz2){
     if(tabela[raiz1].sz < tabela[raiz2].sz){
