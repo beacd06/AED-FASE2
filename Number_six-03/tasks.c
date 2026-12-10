@@ -248,8 +248,9 @@ int task4(coordenadas *pos, int nr_cidades, ligacoes *mapa, int cidref, no **clu
 
 
 
-void task6(int i, int nr_reparacoes,double *d_min,int cidref, int cid_atual,int *visitadas, int nr_rotas, double d_atual, Aresta *rotas, ligacoes *mapa, coordenadas *pos, Caminho *rota_final, Caminho *rota_atual, int *nr_caminhos){
+void task6(int i, int nr_reparacoes,double *d_min,int cidref, int cid_atual,int *visitadas, int nr_rotas, double d_atual, Aresta *rotas, ligacoes *mapa, coordenadas *pos, Caminho *rota_final, Caminho *rota_atual, int *nr_caminhos, int dtotal_reparacoes){
 
+    int dreparacoes=0;
     //verificação se a distancia calculada já desceu a distancia mínima
     if(d_atual>*d_min){ 
         return;
@@ -289,9 +290,12 @@ void task6(int i, int nr_reparacoes,double *d_min,int cidref, int cid_atual,int 
         if(visitadas[j]==0){
             visitadas[j]=1;
         
-
             double d_soma1 = calc_dist(pos,cid_atual,rotas[j].cid1);
             double d_total1 = d_atual + d_soma1;
+
+            if(*d_min > d_total1 + (dtotal_reparacoes - dreparacoes)){
+                return;
+            }
 
             if(d_soma1>0){
 
@@ -304,8 +308,7 @@ void task6(int i, int nr_reparacoes,double *d_min,int cidref, int cid_atual,int 
                     rota_atual[i+1].destino = rotas[j].cid2;
                     rota_atual[i+1].dist = rotas[j].dist;
 
-                    
-                    task6(i+2, nr_reparacoes+1, d_min, cidref, rotas[j].cid2, visitadas, nr_rotas,d_total1, rotas, mapa, pos, rota_final, rota_atual,nr_caminhos);
+                    task6(i+2, nr_reparacoes+1, d_min, cidref, rotas[j].cid2, visitadas, nr_rotas,d_total1, rotas, mapa, pos, rota_final, rota_atual,nr_caminhos,dtotal_reparacoes);
                 }
             } else if (d_soma1 == 0) {
                 rota_atual[i].partida = rotas[j].cid1;
@@ -313,11 +316,15 @@ void task6(int i, int nr_reparacoes,double *d_min,int cidref, int cid_atual,int 
                 rota_atual[i].dist = rotas[j].dist;
 
                 
-                task6(i+1,nr_reparacoes+1, d_min,cidref,rotas[j].cid2, visitadas, nr_rotas, d_total1,rotas, mapa,pos, rota_final,rota_atual, nr_caminhos);
+                task6(i+1,nr_reparacoes+1, d_min,cidref,rotas[j].cid2, visitadas, nr_rotas, d_total1,rotas, mapa,pos, rota_final,rota_atual, nr_caminhos, dtotal_reparacoes);
             }
             
             double d_soma2 = calc_dist(pos,cid_atual,rotas[j].cid2);
             double d_total2 = d_atual + d_soma2;
+            
+            if(*d_min > d_total2 + (dtotal_reparacoes - dreparacoes)){
+                return;
+            }
 
             if(d_soma2>0){
 
@@ -331,7 +338,7 @@ void task6(int i, int nr_reparacoes,double *d_min,int cidref, int cid_atual,int 
                     rota_atual[i+1].dist = rotas[j].dist;
 
                     
-                    task6(i+2, nr_reparacoes+1, d_min, cidref, rotas[j].cid1, visitadas,nr_rotas,d_total2, rotas, mapa, pos, rota_final, rota_atual, nr_caminhos);
+                    task6(i+2, nr_reparacoes+1, d_min, cidref, rotas[j].cid1, visitadas,nr_rotas,d_total2, rotas, mapa, pos, rota_final, rota_atual, nr_caminhos,dtotal_reparacoes);
 
                 }
 
@@ -341,7 +348,7 @@ void task6(int i, int nr_reparacoes,double *d_min,int cidref, int cid_atual,int 
                 rota_atual[i].dist = rotas[j].dist;
 
                 
-                task6(i+1,nr_reparacoes+1, d_min,cidref,rotas[j].cid1, visitadas, nr_rotas, d_total2,rotas, mapa,pos, rota_final,rota_atual, nr_caminhos);
+                task6(i+1,nr_reparacoes+1, d_min,cidref,rotas[j].cid1, visitadas, nr_rotas, d_total2,rotas, mapa,pos, rota_final,rota_atual, nr_caminhos, dtotal_reparacoes);
             }
             visitadas[j] = 0;
         }

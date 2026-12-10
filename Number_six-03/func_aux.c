@@ -78,7 +78,7 @@ int preencher_tl(FILE *fp2, ligacoes *tabela, int nr_cidadess){  //preenche a ta
  */
 int preencher_tc(FILE *fp3, coordenadas *tabela, int nr_cidadess, int xmax, int ymax){  
     
-    int cid = 0;//cidade a ser lida
+    int cid = 0, x=0, y=0;//cidade a ser lida
 
     for (int i =0; i<= nr_cidadess; i++){//incialização a zero
         tabela[i].x = 0;
@@ -86,13 +86,16 @@ int preencher_tc(FILE *fp3, coordenadas *tabela, int nr_cidadess, int xmax, int 
     }
 
     for(int i =1; i<= nr_cidadess; i++){
-        if(fscanf(fp3,"%d %d %d", &cid, &tabela[i].x, &tabela[i].y)==3){
-            if(tabela[i].x > xmax || tabela[i].y>ymax || tabela[i].x < 0 || tabela[i].y < 0 || cid > nr_cidadess || cid < 1){ //verifica se a cidade é válida
+        if(fscanf(fp3,"%d %d %d", &cid, &x, &y)==3){
+            if(x > xmax || y>ymax || x < 1 || y < 1 || cid > nr_cidadess || cid < 1 || tabela[cid].x!=0){ //verifica se a cidade é válida
                 return 1;
+            } else{
+                tabela[cid].x = x;
+                tabela[cid].y =y;
             }
         }else{
             return 1; 
-        };        
+        }       
     }
     return 0;
 }

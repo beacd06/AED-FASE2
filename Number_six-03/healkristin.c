@@ -136,9 +136,9 @@ int main(int argc, char *argv[]){
     int *dMinCluster = (int*)calloc((nr_cidades+1),sizeof(int)); //vetor de verificacao para a task4 se já foi calculada a dmin para aquele cluster
     if(dMinCluster==NULL){exit(1);}
 
-    /*--------------------------alterações feitas por bia para a task5 -----------------------------------------------------------*/
+    /*-------------------------- alocação de memoria e inicializacao para task5 -----------------------------------------------------------*/
 
-    int max_lig = (nr_cidades*(nr_cidades-1))/2; //calculo combinatório para calcular o máximo de ligações possiveis
+    int max_lig = nr_clusters * (nr_clusters - 1) / 2; //calculo combinatório para calcular o máximo de ligações possiveis
     Aresta* vetor_arestas = (Aresta*)malloc(max_lig * sizeof(Aresta));
     int total_arestas = preencher_grafo(tabela_coordenadas, nr_cidades, clusters_head, vetor_arestas);
     int quant_cabo =0;
@@ -193,12 +193,13 @@ int main(int argc, char *argv[]){
             }
         }else if(strcmp(task, "Task5") == 0){
             if(nr_clusters == 1){
-                fprintf(f_saida, "Task5 0\n");
+                fprintf(f_saida, "Task5 0\n\n");
             } else {
                 fprintf(f_saida, "Task5 %.2f\n", cabo_total);
                 for (int i=0; i<quant_cabo; i++){
                     fprintf(f_saida, "%d %d %.2f\n", usadas[i].cid1, usadas[i].cid2, usadas[i].dist);  
                 }
+                fprintf(f_saida, "\n");
             }
 
         }else if(strcmp(task,"Task6")==0){
@@ -206,19 +207,20 @@ int main(int argc, char *argv[]){
                 break;
             }
             if(cidref>nr_cidades || cidref<1 ){ 
-                fprintf(f_saida, "Task6 %d -2\n", cidref);
+                fprintf(f_saida, "Task6 %d -2\n\n", cidref);
             }
             else if(nr_clusters == 1){
-                fprintf(f_saida, "Task6 0.00");
+                fprintf(f_saida, "Task6 0.00\n\n");
             }
             else {
                 double d_min = INFINITY; 
                 int nr_caminhos =0;
-                task6(0,0,&d_min,cidref,cidref, visitadas,quant_cabo,0,usadas,tabela_ligacoes,tabela_coordenadas, rota_final, rota_atual,&nr_caminhos);
-                fprintf(f_saida, "\nTask6 %.2f\n", d_min);
+                task6(0,0,&d_min,cidref,cidref, visitadas,quant_cabo,0,usadas,tabela_ligacoes,tabela_coordenadas, rota_final, rota_atual,&nr_caminhos, cabo_total);
+                fprintf(f_saida, "Task6 %.2f\n", d_min);
                 for (int i=0; i<nr_caminhos;i++){
                     fprintf(f_saida, "%d %d %.2f\n", rota_final[i].partida, rota_final[i].destino, rota_final[i].dist);
                 }
+                fprintf(f_saida, "\n");
             }
 
         }

@@ -33,5 +33,4 @@ typedef struct Caminho{
     int partida;
     double dist;
 }Caminho;
-
 #endif
