@@ -314,9 +314,15 @@ double dmin_inicial(int cidref, int nr_rotas, Aresta *rotas, coordenadas *pos, C
 
         vis[melhor_j] = 1; //marca como ja vista
         d_extra += melhor_d;
+        int entrada, saida;
 
-        int entrada = (ponta == 1) ? rotas[melhor_j].cid1 : rotas[melhor_j].cid2; //define a a nova cidade onde começar
-        int saida   = (ponta == 1) ? rotas[melhor_j].cid2 : rotas[melhor_j].cid1; //define a nova cidade onde acabar
+        if (ponta == 1) {
+            entrada = rotas[melhor_j].cid1; // define a nova cidade onde começar
+            saida   = rotas[melhor_j].cid2; // define a nova cidade onde acabar
+        } else {
+            entrada = rotas[melhor_j].cid2; // define a nova cidade onde começar
+            saida   = rotas[melhor_j].cid1; // define a nova cidade onde acabar
+        }
 
         if (cid_atual != entrada) { //se não estiver na cidade que liga ao outro cluster regista que e uma transição
             rota_final[idx].partida = cid_atual;

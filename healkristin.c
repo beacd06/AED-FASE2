@@ -214,14 +214,80 @@ int main(int argc, char *argv[]){
             }
             else {
                 //double d_min = INFINITY; 
+                double *d_volta_min = (double *)malloc(quant_cabo * sizeof(double));
+                double *min_entrada = (double *)malloc(quant_cabo * sizeof(double));
+
+                for (int k = 0; k < quant_cabo; k++) {
+                    double d1_ref, d2_ref;
+
+                    // Menor distância deste cabo até cidref
+                    if (usadas[k].cid1 == cidref) {
+                        d1_ref = 0.0;
+                    } else {
+                        d1_ref = calc_dist(tabela_coordenadas, usadas[k].cid1, cidref);
+                    }
+
+                    if (usadas[k].cid2 == cidref) {
+                        d2_ref = 0.0;
+                    } else {
+                        d2_ref = calc_dist(tabela_coordenadas, usadas[k].cid2, cidref);
+                    }
+
+                    if (d1_ref < d2_ref) {
+                        d_volta_min[k] = d1_ref;
+                    } else {
+                        d_volta_min[k] = d2_ref;
+                    }
+
+                    
+                    double melhor = d_volta_min[k];
+                    for (int m = 0; m < quant_cabo; m++) {
+                        if (m == k) continue;
+
+                        double a, b, c, d;
+
+                        if (usadas[m].cid1 == usadas[k].cid1) {
+                            a = 0.0;
+                        } else {
+                            a = calc_dist(tabela_coordenadas, usadas[m].cid1, usadas[k].cid1);
+                        }
+
+                        if (usadas[m].cid1 == usadas[k].cid2) {
+                            b = 0.0;
+                        } else {
+                            b = calc_dist(tabela_coordenadas, usadas[m].cid1, usadas[k].cid2);
+                        }
+
+                        if (usadas[m].cid2 == usadas[k].cid1) {
+                            c = 0.0;
+                        } else {
+                            c = calc_dist(tabela_coordenadas, usadas[m].cid2, usadas[k].cid1);
+                        }
+
+                        if (usadas[m].cid2 == usadas[k].cid2) {
+                            d = 0.0;
+                        } else {
+                            d = calc_dist(tabela_coordenadas, usadas[m].cid2, usadas[k].cid2);
+                        }
+
+                        if (a < melhor) melhor = a;
+                        if (b < melhor) melhor = b;
+                        if (c < melhor) melhor = c;
+                        if (d < melhor) melhor = d;
+                    }
+                    min_entrada[k] = melhor;
+                }
                 int nr_caminhos =0;
                 double d_min = dmin_inicial(cidref, quant_cabo, usadas, tabela_coordenadas, rota_final, &nr_caminhos);
-                task6(0,0,&d_min,cidref,cidref, visitadas,quant_cabo,0,usadas,tabela_ligacoes,tabela_coordenadas, rota_final, rota_atual,&nr_caminhos);
+                task6(0,0,&d_min,cidref,cidref, visitadas,quant_cabo,0,usadas,tabela_ligacoes,tabela_coordenadas, rota_final, rota_atual,&nr_caminhos, d_volta_min, min_entrada);
                 fprintf(f_saida, "Task6 %.2f\n", d_min);
                 for (int i=0; i<nr_caminhos;i++){
                     fprintf(f_saida, "%d %d %.2f\n", rota_final[i].partida, rota_final[i].destino, rota_final[i].dist);
                 }
                 fprintf(f_saida, "\n");
+
+                free(d_volta_min);
+                free(min_entrada);
             }
 
         }

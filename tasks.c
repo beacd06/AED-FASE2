@@ -248,7 +248,7 @@ int task4(coordenadas *pos, int nr_cidades, ligacoes *mapa, int cidref, no **clu
 
 
 
-void task6(int i, int nr_reparacoes,double *d_min,int cidref, int cid_atual,int *visitadas, int nr_rotas, double d_atual, Aresta *rotas, ligacoes *mapa, coordenadas *pos, Caminho *rota_final, Caminho *rota_atual, int *nr_caminhos){
+void task6(int i, int nr_reparacoes, double *d_min, int cidref, int cid_atual,int *visitadas, int nr_rotas, double d_atual, Aresta *rotas,ligacoes *mapa, coordenadas *pos, Caminho *rota_final,Caminho *rota_atual, int *nr_caminhos,double *d_volta_min, double *min_entrada){
 
     //verificação se a distancia calculada já desceu a distancia mínima
     if(d_atual >= *d_min){ 
@@ -257,6 +257,7 @@ void task6(int i, int nr_reparacoes,double *d_min,int cidref, int cid_atual,int 
 
     //verificação se já reparamos todas as rotas
     if(nr_reparacoes == nr_rotas){
+
         double d_soma1 = calc_dist(pos,cid_atual,cidref);
         double d_total = d_atual + d_soma1;
 
@@ -285,6 +286,22 @@ void task6(int i, int nr_reparacoes,double *d_min,int cidref, int cid_atual,int 
         return;
     }
 
+    double soma_obrigatoria = 0.0;
+    double d_regresso_min = INFINITY;
+
+    for (int k = 0; k < nr_rotas; k++) {
+        if (visitadas[k] == 0) {
+            soma_obrigatoria += min_entrada[k];
+            if (d_volta_min[k] < d_regresso_min) {
+                d_regresso_min = d_volta_min[k];
+            }
+        }
+    }
+
+        if (d_atual + soma_obrigatoria + d_regresso_min >= *d_min) {
+            return;
+        }
+
 
     //percorrer as cidades
     for(int j=0; j<nr_rotas;j++){
@@ -297,7 +314,7 @@ void task6(int i, int nr_reparacoes,double *d_min,int cidref, int cid_atual,int 
                 rota_atual[i].destino = rotas[j].cid2;
                 rota_atual[i].dist = rotas[j].dist;
 
-                task6(i + 1, nr_reparacoes + 1, d_min, cidref, rotas[j].cid2, visitadas, nr_rotas, d_atual, rotas, mapa, pos, rota_final, rota_atual, nr_caminhos);
+                task6(i + 1, nr_reparacoes + 1, d_min, cidref, rotas[j].cid2, visitadas, nr_rotas, d_atual, rotas, mapa, pos, rota_final, rota_atual, nr_caminhos, d_volta_min, min_entrada);
             } else {
                 // Só chama calc_dist quando as cidades são mesmo diferentes
                 double d_soma1 = calc_dist(pos, cid_atual, rotas[j].cid1);
@@ -312,7 +329,7 @@ void task6(int i, int nr_reparacoes,double *d_min,int cidref, int cid_atual,int 
                     rota_atual[i + 1].destino = rotas[j].cid2;
                     rota_atual[i + 1].dist = rotas[j].dist;
 
-                    task6(i + 2, nr_reparacoes + 1, d_min, cidref, rotas[j].cid2, visitadas, nr_rotas, d_total1, rotas, mapa, pos, rota_final, rota_atual, nr_caminhos);
+                    task6(i + 2, nr_reparacoes + 1, d_min, cidref, rotas[j].cid2, visitadas, nr_rotas, d_total1, rotas, mapa, pos, rota_final, rota_atual, nr_caminhos, d_volta_min, min_entrada);
                 }
             }
 
@@ -323,7 +340,7 @@ void task6(int i, int nr_reparacoes,double *d_min,int cidref, int cid_atual,int 
                     rota_atual[i].destino = rotas[j].cid1;
                         rota_atual[i].dist = rotas[j].dist;
 
-                    task6(i + 1, nr_reparacoes + 1, d_min, cidref, rotas[j].cid1, visitadas, nr_rotas, d_atual, rotas, mapa, pos, rota_final, rota_atual, nr_caminhos);
+                    task6(i + 1, nr_reparacoes + 1, d_min, cidref, rotas[j].cid1, visitadas, nr_rotas, d_atual, rotas, mapa, pos, rota_final, rota_atual, nr_caminhos, d_volta_min, min_entrada);
                 } else {
                     // Só chama calc_dist quando as cidades são mesmo diferentes
                     double d_soma2 = calc_dist(pos, cid_atual, rotas[j].cid2);
@@ -338,7 +355,7 @@ void task6(int i, int nr_reparacoes,double *d_min,int cidref, int cid_atual,int 
                         rota_atual[i + 1].destino = rotas[j].cid1;
                         rota_atual[i + 1].dist = rotas[j].dist;
 
-                        task6(i + 2, nr_reparacoes + 1, d_min, cidref, rotas[j].cid1, visitadas, nr_rotas, d_total2, rotas, mapa, pos, rota_final, rota_atual, nr_caminhos);
+                        task6(i + 2, nr_reparacoes + 1, d_min, cidref, rotas[j].cid1, visitadas, nr_rotas, d_total2, rotas, mapa, pos, rota_final, rota_atual, nr_caminhos, d_volta_min, min_entrada);
                     }
                 }
             }
