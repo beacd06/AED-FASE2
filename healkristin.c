@@ -213,9 +213,10 @@ int main(int argc, char *argv[]){
                 fprintf(f_saida, "Task6 0.00\n\n");
             }
             else {
-                double d_min = INFINITY; 
+                //double d_min = INFINITY; 
                 int nr_caminhos =0;
-                task6(0,0,&d_min,cidref,cidref, visitadas,quant_cabo,0,usadas,tabela_ligacoes,tabela_coordenadas, rota_final, rota_atual,&nr_caminhos, cabo_total);
+                double d_min = dmin_inicial(cidref, quant_cabo, usadas, tabela_coordenadas, rota_final, &nr_caminhos);
+                task6(0,0,&d_min,cidref,cidref, visitadas,quant_cabo,0,usadas,tabela_ligacoes,tabela_coordenadas, rota_final, rota_atual,&nr_caminhos);
                 fprintf(f_saida, "Task6 %.2f\n", d_min);
                 for (int i=0; i<nr_caminhos;i++){
                     fprintf(f_saida, "%d %d %.2f\n", rota_final[i].partida, rota_final[i].destino, rota_final[i].dist);

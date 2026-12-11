@@ -13,6 +13,7 @@ int comparar1(const void *a, const void *b);
 int UFfind(ligacoes *tabela, int i);
 void UFunion(ligacoes *tabela, int raiz1, int raiz2);
 double calc_dist (coordenadas *pos, int cid1, int cid2);
+double dmin_inicial(int cidref, int nr_rotas, Aresta *rotas, coordenadas *pos, Caminho *rota_final, int *nr_caminhos);
 
 
 #endif

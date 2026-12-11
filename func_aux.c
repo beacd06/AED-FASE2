@@ -266,8 +266,83 @@ void UFunion(ligacoes *tabela, int raiz1, int raiz2){
  *   - int cid2: segunda cidade para o cálculo da distância
  * Retorno: dist_final - distância entre as duas cidades  
  */
- double calc_dist (coordenadas *pos, int cid1, int cid2){
-    double dist = pow((pos[cid1].x - pos[cid2].x),2) + pow((pos[cid1].y - pos[cid2].y),2);
-    double dist_final = sqrt(dist);
-    return dist_final;
- }
+double calc_dist(coordenadas *pos, int cid1, int cid2) {
+    double dx = (double)(pos[cid1].x - pos[cid2].x);
+    double dy = (double)(pos[cid1].y - pos[cid2].y);
+    return sqrt(dx * dx + dy * dy);
+}
+
+
+/* Nome: dmin_inicial
+ * Descricao: Calcula uma solucao inicial para a Task6, escolhendo sempre a ponta de ligacao nao visitada mais proxima da cidade atual
+ * Argumentos:
+ *   - int cidref: Cidade de referencia onde a equipa comeca e termina o percurso
+ *   - int nr_rotas: Numero total de cabos/ligacoes que precisam de ser reparados
+ *   - Aresta *rotas: Vetor com as ligacoes a reparar (vindas da Task5)
+ *   - coordenadas *pos: Array de estruturas com as coordenadas (x, y) de cada cidade
+ *   - Caminho *rota_final: Vetor onde vai ser guardada a sequencia de passos desta rota inicial
+ *   - int *nr_caminhos: Ponteiro para guardar o numero total de passos registados em rota_final
+ * Retorno: double d_extra - distancia total de transicao (sem contar o comprimento dos cabos) desta rota inicial
+ */
+double dmin_inicial(int cidref, int nr_rotas, Aresta *rotas, coordenadas *pos, Caminho *rota_final, int *nr_caminhos) {
+    int *vis = (int *)calloc(nr_rotas, sizeof(int)); //vetor para guardar as rotas ja reparadas
+    int cid_atual = cidref;
+    double d_extra = 0.0; //vai adicionando sa distancias de transição
+    int idx = 0; //indice atual
+
+    for (int passo = 0; passo < nr_rotas; passo++) {
+        int melhor_j = -1; //indice da melhor rota
+        int ponta = 0; // 1 se entra por cid1, 2 se entra por cid2
+        double melhor_d = INFINITY;
+
+        for (int j = 0; j < nr_rotas; j++) { //percorre todas as ligacoes para encontrar a mais proxima
+            if (vis[j] == 0) { //so ve as que não foram reparadas
+                double d1 = calc_dist(pos, cid_atual, rotas[j].cid1);
+                if (d1 < melhor_d) { //se estiver mais proximo desta ponta
+                    melhor_d = d1;
+                    melhor_j = j;
+                    ponta = 1;
+                }
+                double d2 = calc_dist(pos, cid_atual, rotas[j].cid2);
+                if (d2 < melhor_d) {
+                    melhor_d = d2;
+                    melhor_j = j;
+                    ponta = 2;
+                }
+            }
+        }
+
+        vis[melhor_j] = 1; //marca como ja vista
+        d_extra += melhor_d;
+
+        int entrada = (ponta == 1) ? rotas[melhor_j].cid1 : rotas[melhor_j].cid2; //define a a nova cidade onde começar
+        int saida   = (ponta == 1) ? rotas[melhor_j].cid2 : rotas[melhor_j].cid1; //define a nova cidade onde acabar
+
+        if (cid_atual != entrada) { //se não estiver na cidade que liga ao outro cluster regista que e uma transição
+            rota_final[idx].partida = cid_atual;
+            rota_final[idx].destino = entrada;
+            rota_final[idx].dist = melhor_d;
+            idx++;
+        }
+
+        rota_final[idx].partida = entrada; //regista reparação de cabo
+        rota_final[idx].destino = saida;
+        rota_final[idx].dist = rotas[melhor_j].dist;
+        idx++;
+
+        cid_atual = saida;
+    }
+
+    if (cid_atual != cidref) { //volta para a cid ref caso ja nao estejamos
+        double d_volta = calc_dist(pos, cid_atual, cidref);
+        d_extra += d_volta;
+        rota_final[idx].partida = cid_atual;
+        rota_final[idx].destino = cidref;
+        rota_final[idx].dist = d_volta;
+        idx++;
+    }
+
+    *nr_caminhos = idx;
+    free(vis);
+    return d_extra;
+}
